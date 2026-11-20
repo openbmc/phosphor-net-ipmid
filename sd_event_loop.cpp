@@ -192,15 +192,16 @@ int EventLoop::setupSocket(std::shared_ptr<sdbusplus::asio::connection>& bus,
         udpSocket->bind(ep);
     }
     // SO_BINDTODEVICE
-    char nameout[IFNAMSIZ];
-    unsigned int lenout = sizeof(nameout);
+    char nameout[IFNAMSIZ] = {0};
+    socklen_t lenout = sizeof(nameout);
     if ((::getsockopt(udpSocket->native_handle(), SOL_SOCKET, SO_BINDTODEVICE,
                       nameout, &lenout) == -1))
     {
+        lenout = 0;
         lg2::error("Failed to read bound device: {ERROR}", "ERROR",
                    strerror(errno));
     }
-    if (iface != nameout && iface != unboundIface)
+    if (lenout > 0 && iface != nameout && iface != unboundIface)
     {
         // SO_BINDTODEVICE
         if ((::setsockopt(udpSocket->native_handle(), SOL_SOCKET,
