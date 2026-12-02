@@ -16,6 +16,24 @@
       "message": "shouldn\u0027t this be:\n```\n   nameout[lenout] \u003d \u0027\\0\u0027;\n```",
       "revId": "340318178689d6ad549e939661498949bc93cbc4",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "638922ae_0c55ba6c",
+        "filename": "sd_event_loop.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 1000397
+      },
+      "writtenOn": "2026-12-02T00:52:08Z",
+      "side": 1,
+      "message": "For SO_BINDTODEVICE, sock_getbindtodevice() in net/core/sock.c sets len \u003d strlen(devname) + 1 and copies that back, so the returned length includes the NUL and the string is already terminated at nameout[lenout - 1].\n\nAlso, IFNAMSIZ is 16, so lenout can be 16 for a 15-char interface name, making nameout[16] \u003d \u0027\\0\u0027 a 1-byte stack overflow. Same when getsockopt() fails without updating *optlen (e.g. netdev_get_name() returns -ENODEV), leaving lenout at its initial 16.",
+      "parentUuid": "b962a406_174c84a0",
+      "revId": "340318178689d6ad549e939661498949bc93cbc4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
