@@ -43,6 +43,13 @@ std::tuple<std::shared_ptr<Message>, SessionHeader> unflatten(
 #endif // RMCP_PING
     }
 
+    // The session header dispatch reads the format byte that follows the
+    // RMCP header, so the packet must contain the whole basic header.
+    if (inPacket.size() < sizeof(BasicHeader_t))
+    {
+        throw std::runtime_error("RMCP session header missing");
+    }
+
     auto sessionHeaderPtr = reinterpret_cast<BasicHeader_t*>(inPacket.data());
 
     // Read the Session Header and invoke the parser corresponding to the
@@ -432,6 +439,12 @@ namespace asfparser
 {
 std::shared_ptr<Message> unflatten(std::vector<uint8_t>& inPacket)
 {
+    // Check if the packet has at least the size of the ASF Ping header
+    if (inPacket.size() < sizeof(AsfMessagePing_t))
+    {
+        throw std::runtime_error("ASF Ping header missing");
+    }
+
     auto message = std::make_shared<Message>();
 
     auto header = reinterpret_cast<AsfMessagePing_t*>(inPacket.data());

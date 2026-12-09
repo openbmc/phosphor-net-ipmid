@@ -42,3 +42,28 @@ foreach t : tests
         workdir: meson.current_source_dir(),
     )
 endforeach
+
+message_parsers_test = executable(
+    'message_parsers',
+    ['message_parsers.cpp', '../message_parsers.cpp'],
+    include_directories: ['..'],
+    # The user and channel layers are built with undefined symbols that
+    # main.cpp provides in the daemon. Their headers are installed, but
+    # linking the libraries into this test would leave them unresolved.
+    dependencies: [
+        gmock_dep,
+        gtest_dep,
+        ipmid_dep,
+        sdbusplus_dep,
+        phosphor_dbus_interfaces_dep,
+        phosphor_logging_dep,
+        libsystemd_dep,
+        libcrypto_dep,
+    ],
+)
+
+test(
+    'message_parsers',
+    message_parsers_test,
+    workdir: meson.current_source_dir(),
+)
