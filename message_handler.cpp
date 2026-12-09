@@ -105,20 +105,25 @@ void Handler::processIncoming()
 
 void Handler::executeCommand()
 {
-    // Get the CommandID to map into the command table
-    auto command = inMessage->getCommand();
     if (inMessage->payloadType == PayloadType::IPMI)
     {
+        // An IPMI LAN message must contain the request header and trailer.
+        // Reject anything shorter before reading the command ID or building
+        // a response from the LAN header. Non-IPMI payloads carry no LAN
+        // header and may legitimately be shorter.
+        if (inMessage->payload.size() <
+            (sizeof(LAN::header::Request) + sizeof(LAN::trailer::Request)))
+        {
+            return;
+        }
+
         // Process PayloadType::IPMI only if ipmi is enabled or for sessionless
         // or for session establisbment command
         if (this->sessionID == session::sessionZero ||
             session->sessionUserPrivAccess.ipmiEnabled)
         {
-            if (inMessage->payload.size() <
-                (sizeof(LAN::header::Request) + sizeof(LAN::trailer::Request)))
-            {
-                return;
-            }
+            // Get the CommandID to map into the command table
+            auto command = inMessage->getCommand();
 
             auto start = inMessage->payload.begin() +
                          sizeof(LAN::header::Request);
@@ -135,6 +140,8 @@ void Handler::executeCommand()
     }
     else
     {
+        // Get the CommandID to map into the command table
+        auto command = inMessage->getCommand();
         command::Table::get().executeCommand(command, inMessage->payload,
                                              shared_from_this());
     }

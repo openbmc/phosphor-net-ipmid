@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <memory>
 #include <numeric>
+#include <stdexcept>
 #include <vector>
 
 namespace message
@@ -165,7 +166,14 @@ struct Message
     /**
      * @brief Extract the command from the IPMI payload
      *
+     * An IPMI payload must contain the LAN message request header before the
+     * network function and command can be read from it. Non-IPMI payloads
+     * carry no LAN header and are identified by their payload type alone.
+     *
      * @return Command ID in the incoming message
+     *
+     * @throws std::runtime_error if an IPMI payload is too short to contain
+     *         the LAN message request header
      */
     uint32_t getCommand()
     {
@@ -174,6 +182,12 @@ struct Message
         command |= (static_cast<uint32_t>(payloadType) << 16);
         if (payloadType == PayloadType::IPMI)
         {
+            if (payload.size() < sizeof(LAN::header::Request))
+            {
+                throw std::runtime_error(
+                    "IPMI payload is too short for the LAN request header");
+            }
+
             auto request =
                 reinterpret_cast<LAN::header::Request*>(payload.data());
             command |= request->netfn << 8;
