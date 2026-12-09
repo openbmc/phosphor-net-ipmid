@@ -201,7 +201,8 @@ int EventLoop::setupSocket(std::shared_ptr<sdbusplus::asio::connection>& bus,
         lg2::error("Failed to read bound device: {ERROR}", "ERROR",
                    strerror(errno));
     }
-    if (lenout > 0 && iface != nameout && iface != unboundIface)
+    // lenout is 0 when the socket is bound to no device or getsockopt failed
+    if (iface != unboundIface && (lenout == 0 || iface != nameout))
     {
         // SO_BINDTODEVICE
         if ((::setsockopt(udpSocket->native_handle(), SOL_SOCKET,
