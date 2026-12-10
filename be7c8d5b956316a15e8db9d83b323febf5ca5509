@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "848a8893_79f5f312",
+        "filename": "sd_event_loop.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 204,
+      "author": {
+        "id": 1000397
+      },
+      "writtenOn": "2026-12-10T00:45:56Z",
+      "side": 1,
+      "message": "This is something I might have overlooked: `lenout \u003d\u003d 0` is precisely the case where the socket is never bound to any device, so using `lenout \u003e 0` for protection will skip the `setsockopt()` operation that actually needs to be performed.\nThanks @alex_chen@supermicro.com",
+      "revId": "be7c8d5b956316a15e8db9d83b323febf5ca5509",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
